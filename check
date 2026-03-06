@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>怪物蒙太奇自查页 | Monster Montage Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 像素风边框 */
+        .pixel-border {
+            box-shadow: 
+                -4px 0 0 0 #000,
+                4px 0 0 0 #000,
+                0 -4px 0 0 #000,
+                0 4px 0 0 #000,
+                -4px -4px 0 0 #000,
+                4px -4px 0 0 #000,
+                -4px 4px 0 0 #000,
+                4px 4px 0 0 #000;
+            margin: 4px;
+        }
+
+        .pixel-btn {
+            transition: all 0.1s;
+            box-shadow: 0 6px 0 #000;
+        }
+        .pixel-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 #000;
+        }
+
+        /* 浮动动画 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+
+        /* 抖动动画 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake { animation: shake 0.3s ease-in-out; }
+
+        /* 进度条闪光 */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .progress-shimmer {
+            background: linear-gradient(90deg, #8b5cf6 0%, #ec4899 50%, #8b5cf6 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* 勾选动画 */
+        .check-anim {
+            animation: checkPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes checkPop {
+            0% { transform: scale(0) rotate(-45deg); }
+            50% { transform: scale(1.2) rotate(0deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* 粒子效果 */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            animation: particle-float 1s ease-out forwards;
+            z-index: 100;
+        }
+        @keyframes particle-float {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* 通关特效 */
+        .victory-bg {
+            background: linear-gradient(45deg, #c084fc, #e879f9, #f472b6, #fb7185);
+            background-size: 400% 400%;
+            animation: victory-gradient 3s ease infinite;
+        }
+        @keyframes victory-gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .rainbow-text {
+            background: linear-gradient(90deg, #8b5cf6, #ec4899, #f43f5e, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: rainbow 3s linear infinite;
+        }
+        @keyframes rainbow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8b5cf6;
+            border: 2px solid #0f172a;
+        }
+
+        /* 关卡锁定效果 */
+        .locked {
+            filter: grayscale(100%) brightness(0.4);
+            pointer-events: none;
+        }
+
+        /* 宝箱动画 */
+        @keyframes chest-bounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            75% { transform: scale(1.1) rotate(5deg); }
+        }
+        .chest-anim { animation: chest-bounce 0.6s infinite; }
+
+        @keyframes chest-open {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2) translateY(-20px); }
+            100% { transform: scale(1.1); }
+        }
+        .chest-open-anim { animation: chest-open 0.8s ease-out forwards; }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px #fbbf24, 0 0 40px #f59e0b; }
+            50% { box-shadow: 0 0 40px #fbbf24, 0 0 80px #f59e0b; }
+        }
+        .glow-effect { animation: glow 2s infinite; }
+
+        /* 标签样式 - 统一宽度和对齐 */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+            width: 4.5rem;
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .tag-purple { background: #ede9fe; color: #5b21b6; }
+        .tag-pink { background: #fce7f3; color: #9d174d; }
+        .tag-blue { background: #dbeafe; color: #1e40af; }
+        .tag-green { background: #d1fae5; color: #065f46; }
+        .tag-orange { background: #ffedd5; color: #9a3412; }
+        .tag-yellow { background: #fef3c7; color: #92400e; }
+        .tag-red { background: #fee2e2; color: #991b1b; }
+        .tag-gray { background: #f3f4f6; color: #374151; }
+        .tag-cyan { background: #cffafe; color: #155e75; }
+
+        /* 动画制作方特殊标签 */
+        .tag-maker {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            color: white;
+            width: auto;
+            padding: 0.25rem 1rem;
+        }
+
+        /* 备注文字样式 - 统一规范 */
+        .note-text {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-left: 0.5rem;
+            font-weight: 400;
+        }
+
+        /* 红色警告文字 - 无底版 */
+        .warning-text {
+            color: #ef4444;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* 详情项布局 */
+        .detail-item {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+
+        /* 警告标识 */
+        .warning-icon {
+            color: #ef4444;
+            font-weight: 900;
+            margin-right: 0.25rem;
+        }
+
+        /* 单选框样式 - 防止误触 */
+        .radio-section {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 0.5rem 0;
+        }
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            flex: 1;
+            justify-content: center;
+        }
+        .radio-option:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+        .radio-option input[type="radio"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: #8b5cf6;
+            cursor: pointer;
+        }
+        .radio-option.selected {
+            background: rgba(139, 92, 246, 0.3);
+            border-color: #8b5cf6;
+        }
+        .radio-label-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        /* 完成按钮 */
+        .complete-btn {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(to right, #8b5cf6, #ec4899);
+            border: none;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .complete-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .complete-btn.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+
+        /* 人员信息卡片 */
+        .personnel-card {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(255,255,255,0.03);
+            border-radius: 0.375rem;
+            border-left: 3px solid #8b5cf6;
+        }
+        .personnel-title {
+            font-size: 0.75rem;
+            color: #8b5cf6;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .personnel-list {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        .personnel-name {
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        /* 最终关标签特殊处理 */
+        .final-badge {
+            margin-left: 0.5rem;
+            padding: 0.125rem 0.5rem;
+            background: rgba(250, 204, 21, 0.2);
+            border: 1px solid rgba(250, 204, 21, 0.5);
+            color: #facc15;
+            font-size: 0.75rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+        }
+        .final-badge.completed {
+            text-decoration: none !important;
+            opacity: 1;
+        }
+
+        /* 第五步内容区域 */
+        .step5-content {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .step5-other {
+            order: 2;
+        }
+        .step5-radio {
+            order: 1;
+        }
+        .step5-button {
+            order: 3;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- 顶部状态栏 -->
+    <div class="fixed top-0 left-0 right-0 z-50 bg-slate-900/90 backdrop-blur-md border-b-4 border-purple-500 p-4">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="text-3xl">🎭</div>
+                <div>
+                    <h1 class="text-xl font-black text-purple-400 tracking-wider">怪物蒙太奇自查页</h1>
+                    <p class="text-xs text-gray-400">MONSTER MONTAGE CHECKLIST v1.0</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="text-right hidden sm:block">
+                    <div class="text-xs text-gray-400">当前进度</div>
+                    <div class="text-xl font-bold text-pink-400" id="step-display">步骤 1/10</div>
+                </div>
+                <div class="w-32">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span>完成度</span>
+                        <span id="progress-text">0%</span>
+                    </div>
+                    <div class="h-4 bg-gray-700 rounded-full overflow-hidden border-2 border-gray-600">
+                        <div id="progress-bar" class="h-full progress-shimmer transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主游戏区域 -->
+    <div class="pt-24 pb-12 px-4 max-w-4xl mx-auto">
+        
+        <!-- 欢迎/介绍区域 -->
+        <div id="intro-panel" class="text-center mb-8 float-anim">
+            <div class="inline-block bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-3 rounded-lg pixel-border mb-4">
+                <span class="text-2xl font-bold">🎬 挑战：完美怪物蒙太奇流程自查</span>
+            </div>
+            <p class="text-gray-300 max-w-2xl mx-auto leading-relaxed">
+                勇士啊！你需要通过所有蒙太奇自查流程，最终获得<span class="text-yellow-400 font-bold">黄金文案师</span>称号！
+            </p>
+        </div>
+
+        <!-- 任务列表容器 -->
+        <div id="quest-container" class="space-y-4">
+            <!-- 任务项将通过JS动态生成 -->
+        </div>
+
+        <!-- 通关区域（初始隐藏） -->
+        <div id="victory-panel" class="hidden fixed inset-0 z-50 flex items-center justify-center victory-bg">
+            <div class="bg-slate-900/95 p-8 rounded-2xl max-w-2xl mx-4 text-center border-8 border-yellow-400 pixel-border transform scale-0 transition-transform duration-500" id="victory-content">
+                
+                <!-- 宝箱动画区域 -->
+                <div class="relative mb-6 h-32 flex items-center justify-center">
+                    <div id="treasure-chest" class="text-8xl cursor-pointer chest-anim transition-all duration-500">🎁</div>
+                    <div id="treasure-glow" class="absolute inset-0 bg-yellow-400/20 rounded-full blur-3xl opacity-0 transition-opacity duration-500"></div>
+                </div>
+
+                <h2 class="text-5xl font-black rainbow-text mb-4">恭喜通关！</h2>
+                <p class="text-2xl text-white mb-2">你已完成了所有本次蒙太奇需要自查的步骤</p>
+                
+                <div class="bg-slate-800/50 p-4 rounded-xl border-2 border-purple-500/30 mb-6 mt-4">
+                    <div class="text-6xl mb-2">🏆</div>
+                    <p class="text-yellow-400 text-lg font-bold">获得称号：黄金文案师</p>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 mb-8 text-sm">
+                    <div class="bg-slate-800 p-3 rounded border-2 border-purple-500/30">
+                        <div class="text-2xl font-bold text-green-400" id="final-score">100%</div>
+                        <div class="text-gray-400">完成度</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded border-2 border-purple-500/30">
+                        <div class="text-2xl font-bold text-blue-400" id="final-time">00:00</div>
+                        <div class="text-gray-400">用时</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded border-2 border-purple-500/30">
+                        <div class="text-2xl font-bold text-purple-400">SSS</div>
+                        <div class="text-gray-400">评级</div>
+                    </div>
+                </div>
+
+                <button onclick="resetGame()" class="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold py-4 px-8 rounded-lg text-xl pixel-btn pixel-border">
+                    🔄 开启新的蒙太奇
+                </button>
+            </div>
+            <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none"></canvas>
+        </div>
+
+    </div>
+
+    <!-- 底部装饰 -->
+    <div class="fixed bottom-4 right-4 text-4xl opacity-50 float-anim" style="animation-delay: 1s;">
+        🎪
+    </div>
+    <div class="fixed bottom-4 left-4 text-4xl opacity-50 float-anim" style="animation-delay: 2s;">
+        🎭
+    </div>
+
+    <script>
+        // 游戏数据配置 - 怪物蒙太奇流程
+        const quests = [
+            {
+                id: 1,
+                icon: '📝',
+                title: '第一步：怪物文案提需',
+                desc: '完成文案需求内部确认流程',
+                details: [
+                    { text: '文案内审', tag: '内审', tagClass: 'tag-purple' },
+                    { text: '杜导rounds审核', tag: '杜导', tagClass: 'tag-pink' }
+                ],
+                warning: '需和大世界、关卡、及怪物各方对齐诉求',
+                color: 'from-violet-500 to-purple-600',
+                locked: false,
+                checked: false
+            },
+            {
+                id: 2,
+                icon: '🎬',
+                title: '第二步：提分镜需求',
+                desc: '优先饱和智超人力，如塞不下需要@凌子发视频分镜需求',
+                details: [
+                    { text: '优先饱和智超人力', tag: '人力', tagClass: 'tag-green' },
+                    { text: '如塞不下需<span class="personnel-name">@凌子</span>发视频分镜需求', tag: '备选', tagClass: 'tag-orange', isHtml: true }
+                ],
+                color: 'from-fuchsia-500 to-pink-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 3,
+                icon: '👁️',
+                title: '第三步：审核分镜内容',
+                desc: '确认分镜质量与需求匹配度',
+                details: [
+                    { text: '文案内审', tag: '内审', tagClass: 'tag-purple' },
+                    { text: '杜导rounds审核', tag: '杜导', tagClass: 'tag-pink' }
+                ],
+                color: 'from-rose-500 to-red-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 4,
+                icon: '📚',
+                title: '第四步：提Wiki',
+                desc: '怪物蒙太奇群讨论评估',
+                details: [
+                    { text: '@豫凡 负责排期和对应总体规划', tag: '豫凡', tagClass: 'tag-green' },
+                    { text: '@东朴 负责落地难点', tag: '东朴', tagClass: 'tag-blue' }
+                ],
+                color: 'from-orange-500 to-amber-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 5,
+                icon: '🚀',
+                title: '第五步：启动会',
+                desc: '召集所有相关人员确认分工',
+                details: [
+                    { text: '落地人员：东扑，豫凡，高伟', tag: '落地', tagClass: 'tag-green' },
+                    { text: '战斗策划', tag: '策划', tagClass: 'tag-purple', note: '知道配置流程，蒙太奇id还是技能配置' }
+                ],
+                hasRadio: true,
+                color: 'from-yellow-500 to-amber-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 6,
+                icon: '📦',
+                title: '第六步：提单大礼包',
+                desc: '建立完整的提单大礼包',
+                details: [
+                    { text: '动画', tag: '动画', tagClass: 'tag-orange' },
+                    { text: '动画组装', tag: '组装', tagClass: 'tag-purple' },
+                    { text: '特效', tag: '特效', tagClass: 'tag-pink' },
+                    { text: '灯光', tag: '灯光', tagClass: 'tag-yellow' },
+                    { text: 'VO', tag: '音频', tagClass: 'tag-blue' },
+                    { text: '音效', tag: '音频', tagClass: 'tag-blue' },
+                    { text: 'BGM', tag: '音频', tagClass: 'tag-blue' }
+                ],
+                color: 'from-lime-500 to-green-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 7,
+                icon: '🎞️',
+                title: '第七步：审核动画',
+                desc: '内审+外审，完成后需组装为蒙太奇文件',
+                details: [
+                    { text: '内审 + 外审', tag: '审核', tagClass: 'tag-purple' },
+                    { text: '组装后可提VO挂接和BGM制作', tag: '后续', tagClass: 'tag-blue' },
+                    { text: '得到蒙太奇ID后可同步战斗策划配置', tag: '同步', tagClass: 'tag-orange' },
+                    { text: '! 完成后需组装为蒙太奇文件，供后续环节制作', tag: '关键', tagClass: 'tag-red', noTag: true, warningFirst: true }
+                ],
+                color: 'from-emerald-500 to-teal-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 8,
+                icon: '✨',
+                title: '第八步：审核特效',
+                desc: '内审+外审，完成后可提灯光及音效',
+                details: [
+                    { text: '内审 + 外审', tag: '审核', tagClass: 'tag-purple' },
+                    { text: '外审', tag: '外审', tagClass: 'tag-blue', note: '一般不做特殊审核，默认特效过博哥审核' },
+                    { text: '完成后可提灯光及音效', tag: '后续', tagClass: 'tag-green', note: '可同时进行' }
+                ],
+                color: 'from-cyan-500 to-blue-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 9,
+                icon: '💡',
+                title: '第九步：审核灯光',
+                desc: '最终视觉效果确认',
+                details: [
+                    { text: '内审', tag: '内审', tagClass: 'tag-purple', note: '文案' },
+                    { text: '外审', tag: '外审', tagClass: 'tag-blue', note: '博哥' }
+                ],
+                color: 'from-blue-500 to-indigo-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 10,
+                icon: '🏁',
+                title: '最终完成：落地表现最终审核',
+                desc: '确认最终落地表现符合预期',
+                details: [
+                    { text: '落地表现最终审核', tag: '终审', tagClass: 'tag-green' },
+                    { text: '确认所有环节无误', tag: '确认', tagClass: 'tag-purple' }
+                ],
+                color: 'from-purple-500 to-violet-600',
+                locked: true,
+                checked: false,
+                isFinal: true
+            }
+        ];
+
+        let startTime = Date.now();
+        let completedCount = 0;
+        let selectedOptions = {};
+
+        // 初始化游戏
+        function initGame() {
+            renderQuests();
+            updateProgress();
+        }
+
+        // 渲染任务列表
+        function renderQuests() {
+            const container = document.getElementById('quest-container');
+            container.innerHTML = '';
+
+            quests.forEach((quest, index) => {
+                const questCard = document.createElement('div');
+                questCard.className = `relative bg-slate-800 rounded-xl p-6 border-2 transition-all duration-300 ${quest.locked ? 'locked border-slate-600 opacity-70' : 'border-slate-700 hover:border-purple-500'} ${quest.checked ? 'bg-slate-700 border-green-500 shadow-lg shadow-green-500/20' : ''} ${quest.isFinal && !quest.locked ? 'ring-2 ring-yellow-400/50' : ''}`;
+                
+                // 构建详情HTML
+                let detailsHtml = '';
+                if (quest.details && quest.details.length > 0) {
+                    detailsHtml = '<div class="mt-4 bg-slate-900/50 rounded-lg p-4">';
+                    
+                    quest.details.forEach(detail => {
+                        const noteHtml = detail.note ? `<span class="note-text">${detail.note}</span>` : '';
+                        
+                        // 第七步特殊处理：无tag，感叹号在前
+                        if (detail.noTag) {
+                            detailsHtml += `
+                                <div class="detail-item">
+                                    <span class="warning-icon">!</span>
+                                    <span class="text-gray-300 text-sm leading-relaxed font-medium" style="color: #ef4444;">${detail.text.replace('! ', '')}</span>
+                                </div>
+                            `;
+                        } else if (detail.isHtml) {
+                            detailsHtml += `
+                                <div class="detail-item">
+                                    <span class="${detail.tagClass} tag">${detail.tag}</span>
+                                    <span class="text-gray-300 text-sm leading-relaxed">${detail.text}</span>
+                                </div>
+                            `;
+                        } else {
+                            detailsHtml += `
+                                <div class="detail-item">
+                                    <span class="${detail.tagClass} tag">${detail.tag}</span>
+                                    <span class="text-gray-300 text-sm leading-relaxed">${detail.text}${noteHtml}</span>
+                                </div>
+                            `;
+                        }
+                    });
+                    
+                    detailsHtml += '</div>';
+                }
+
+                // 第一步红色警告文字（无底版）
+                let warningHtml = '';
+                if (quest.warning) {
+                    warningHtml = `
+                        <div class="warning-text">
+                            <span>!</span>
+                            <span>${quest.warning}</span>
+                        </div>
+                    `;
+                }
+
+                // 第五步单选框区域（防误触设计）
+                let radioHtml = '';
+                if (quest.hasRadio && !quest.checked) {
+                    const selected = selectedOptions[quest.id];
+                    radioHtml = `
+                        <div class="radio-section" onclick="event.stopPropagation()">
+                            <div class="step5-content">
+                                <div class="step5-radio">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="tag tag-maker">动画制作方</span>
+                                        <span class="text-sm text-gray-400">请选择制作方式（必选）</span>
+                                    </div>
+                                    <div class="radio-group">
+                                        <label class="radio-option ${selected === '视频组' ? 'selected' : ''}" onclick="selectOption(${quest.id}, '视频组', this)">
+                                            <input type="radio" name="make-${quest.id}" value="视频组" ${selected === '视频组' ? 'checked' : ''}>
+                                            <span class="radio-label-text">视频组</span>
+                                        </label>
+                                        <label class="radio-option ${selected === '美术组' ? 'selected' : ''}" onclick="selectOption(${quest.id}, '美术组', this)">
+                                            <input type="radio" name="make-${quest.id}" value="美术组" ${selected === '美术组' ? 'checked' : ''}>
+                                            <span class="radio-label-text">美术组</span>
+                                        </label>
+                                    </div>
+                                    ${selected === '视频组' ? `
+                                        <div class="personnel-card">
+                                            <div class="personnel-title">视频组人员</div>
+                                            <div class="personnel-list"><span class="personnel-name">凌子</span>（制片），<span class="personnel-name">丹妮</span>（视频动画表现接口人）</div>
+                                        </div>
+                                    ` : ''}
+                                    ${selected === '美术组' ? `
+                                        <div class="personnel-card">
+                                            <div class="personnel-title">美术组人员</div>
+                                            <div class="personnel-list"><span class="personnel-name">胖爷</span></div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                                <div class="step5-other mt-3 pt-3 border-t border-slate-700">
+                                    <div class="detail-item">
+                                        <span class="tag tag-gray">其他</span>
+                                        <span class="text-gray-300 text-sm">文案策划，<span class="personnel-name">和颜</span><span class="note-text">（蒙太奇特效接口人）</span>，<span class="personnel-name">君宁</span><span class="note-text">（灯光接口人）</span>，<span class="personnel-name">梁爽</span>，<span class="personnel-name">三策</span></span>
+                                    </div>
+                                </div>
+                                <div class="step5-button">
+                                    <button class="complete-btn ${selected ? 'active' : ''}" onclick="completeStep(${index}, event)">
+                                        ${selected ? '✅ 确认完成本步骤' : '请先选择动画制作方'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const lockIcon = quest.locked ? '<div class="absolute right-4 top-1/2 -translate-y-1/2 text-3xl opacity-50">🔒</div>' : '';
+                const checkIcon = quest.checked ? '<div class="absolute right-4 top-1/2 -translate-y-1/2 text-3xl text-green-400 check-anim">✅</div>' : '';
+                
+                // 最终关标签 - 完成后不添加删除线
+                let finalBadge = '';
+                if (quest.isFinal) {
+                    finalBadge = `<span class="final-badge ${quest.checked ? 'completed' : ''}">最终关</span>`;
+                }
+                
+                // 进度条
+                const progressBar = !quest.locked ? `
+                    <div class="mt-4 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r ${quest.color} transition-all duration-700 ${quest.checked ? 'w-full' : 'w-0'}"></div>
+                    </div>
+                ` : '<div class="mt-3 text-xs text-slate-500 flex items-center gap-1"><span>🔒</span> <span>完成前一关解锁</span></div>';
+
+                // 点击事件（第五步除外，第五步有独立按钮）
+                if (!quest.locked && !quest.checked && !quest.hasRadio) {
+                    questCard.onclick = (e) => toggleQuest(index, e);
+                }
+
+                // 标题样式 - 最终关完成后不添加删除线
+                const titleClass = quest.checked && !quest.isFinal ? 'text-green-400 line-through decoration-2' : 'text-white';
+                const descClass = quest.checked ? 'text-green-600/70' : 'text-slate-400';
+
+                questCard.innerHTML = `
+                    <div class="flex items-start gap-4 pr-12">
+                        <div class="text-4xl ${quest.locked ? 'grayscale opacity-50' : ''} ${quest.checked ? 'scale-110' : ''} transition-transform flex-shrink-0">${quest.icon}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <h3 class="text-lg font-bold ${titleClass}">${quest.title}${finalBadge}</h3>
+                            </div>
+                            <p class="text-sm ${descClass}">${quest.desc}</p>
+                            ${warningHtml}
+                            ${detailsHtml}
+                            ${radioHtml}
+                            ${progressBar}
+                        </div>
+                        ${lockIcon}
+                        ${checkIcon}
+                    </div>
+                `;
+
+                container.appendChild(questCard);
+            });
+        }
+
+        // 选择单选框
+        window.selectOption = function(questId, option, element) {
+            event.stopPropagation();
+            selectedOptions[questId] = option;
+            renderQuests();
+        };
+
+        // 完成步骤（第五步专用）
+        window.completeStep = function(index, event) {
+            event.stopPropagation();
+            if (!selectedOptions[5]) return;
+            toggleQuest(index, event);
+        };
+
+        // 切换任务状态
+        function toggleQuest(index, event) {
+            const quest = quests[index];
+            if (quest.locked || quest.checked) return;
+
+            // 创建粒子效果
+            if (event) {
+                createParticles(event.clientX, event.clientY);
+            }
+
+            // 更新状态
+            quest.checked = true;
+            completedCount++;
+
+            // 解锁下一关
+            if (index < quests.length - 1) {
+                setTimeout(() => {
+                    quests[index + 1].locked = false;
+                    renderQuests();
+                    // 滚动到新解锁的关卡
+                    const nextCard = document.getElementById('quest-container').children[index + 1];
+                    if (nextCard) {
+                        nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        nextCard.classList.add('shake');
+                        setTimeout(() => nextCard.classList.remove('shake'), 500);
+                    }
+                }, 600);
+            }
+
+            // 视觉反馈
+            const card = document.getElementById('quest-container').children[index];
+            card.classList.add('shake');
+            setTimeout(() => card.classList.remove('shake'), 300);
+
+            renderQuests();
+            updateProgress();
+
+            // 检查是否通关
+            if (completedCount === quests.length) {
+                setTimeout(showVictory, 1000);
+            }
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const progress = (completedCount / quests.length) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('progress-text').textContent = Math.floor(progress) + '%';
+            document.getElementById('step-display').textContent = `步骤 ${Math.min(completedCount + 1, quests.length)}/${quests.length}`;
+        }
+
+        // 创建粒子效果
+        function createParticles(x, y) {
+            const emojis = ['✨', '⭐', '💫', '🌟', '🎭', '🎪', '🎬', '✅'];
+            for (let i = 0; i < 10; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle text-2xl';
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.setProperty('--tx', (Math.random() - 0.5) * 300 + 'px');
+                particle.style.setProperty('--ty', (Math.random() - 0.5) * 300 + 'px');
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        // 显示通关画面
+        function showVictory() {
+            const victoryPanel = document.getElementById('victory-panel');
+            const victoryContent = document.getElementById('victory-content');
+            const endTime = Date.now();
+            const duration = Math.floor((endTime - startTime) / 1000);
+            const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
+            const seconds = (duration % 60).toString().padStart(2, '0');
+
+            document.getElementById('final-time').textContent = `${minutes}:${seconds}`;
+            
+            victoryPanel.classList.remove('hidden');
+            
+            // 宝箱动画序列
+            setTimeout(() => {
+                victoryContent.classList.remove('scale-0');
+                victoryContent.classList.add('scale-100');
+                
+                // 3秒后自动打开宝箱
+                setTimeout(() => {
+                    const chest = document.getElementById('treasure-chest');
+                    const glow = document.getElementById('treasure-glow');
+                    
+                    chest.classList.remove('chest-anim');
+                    chest.classList.add('chest-open-anim');
+                    chest.textContent = '🎊';
+                    glow.classList.remove('opacity-0');
+                    glow.classList.add('opacity-100', 'glow-effect');
+                    
+                    // 爆发粒子
+                    const rect = chest.getBoundingClientRect();
+                    for (let i = 0; i < 20; i++) {
+                        setTimeout(() => {
+                            createParticles(
+                                rect.left + rect.width/2 + (Math.random() - 0.5) * 100,
+                                rect.top + rect.height/2 + (Math.random() - 0.5) * 100
+                            );
+                        }, i * 50);
+                    }
+                }, 1500);
+                
+            }, 100);
+
+            // 启动彩纸特效
+            startConfetti();
+        }
+
+        // 重置游戏
+        function resetGame() {
+            quests.forEach((quest, index) => {
+                quest.checked = false;
+                quest.locked = index !== 0;
+            });
+            completedCount = 0;
+            selectedOptions = {};
+            startTime = Date.now();
+            
+            // 重置宝箱
+            const chest = document.getElementById('treasure-chest');
+            const glow = document.getElementById('treasure-glow');
+            chest.textContent = '🎁';
+            chest.classList.remove('chest-open-anim');
+            chest.classList.add('chest-anim');
+            glow.classList.remove('opacity-100', 'glow-effect');
+            glow.classList.add('opacity-0');
+            
+            document.getElementById('victory-panel').classList.add('hidden');
+            document.getElementById('victory-content').classList.remove('scale-100');
+            document.getElementById('victory-content').classList.add('scale-0');
+            
+            renderQuests();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 彩纸特效
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = [];
+            const colors = ['#8b5cf6', '#ec4899', '#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#ffffff'];
+
+            for (let i = 0; i < 150; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 12 + 6,
+                    h: Math.random() * 12 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 4 + 2,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 8 - 4,
+                    type: Math.random() > 0.5 ? 'rect' : 'circle'
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                pieces.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x + p.w/2, p.y + p.h/2);
+                    ctx.rotate(p.angle * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    
+                    if (p.type === 'rect') {
+                        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.w/2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    p.y += p.speed;
+                    p.angle += p.spin;
+                    p.x += Math.sin(p.angle * 0.05) * 0.5;
+
+                    if (p.y > canvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * canvas.width;
+                    }
+                });
+
+                if (!document.getElementById('victory-panel').classList.contains('hidden')) {
+                    requestAnimationFrame(animate);
+                }
+            }
+
+            animate();
+        }
+
+        // 窗口调整时重置canvas大小
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        // 启动游戏
+        initGame();
+    </script>
+</body>
+</html>
