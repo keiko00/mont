@@ -172,6 +172,7 @@
         .tag-red { background: #fee2e2; color: #991b1b; }
         .tag-gray { background: #f3f4f6; color: #374151; }
         .tag-cyan { background: #cffafe; color: #155e75; }
+        .tag-indigo { background: #e0e7ff; color: #3730a3; }
 
         /* 动画制作方特殊标签 */
         .tag-maker {
@@ -360,7 +361,7 @@
             <div class="flex items-center gap-6">
                 <div class="text-right hidden sm:block">
                     <div class="text-xs text-gray-400">当前进度</div>
-                    <div class="text-xl font-bold text-pink-400" id="step-display">步骤 1/10</div>
+                    <div class="text-xl font-bold text-pink-400" id="step-display">步骤 1/11</div>
                 </div>
                 <div class="w-32">
                     <div class="flex justify-between text-xs mb-1">
@@ -575,6 +576,20 @@
             },
             {
                 id: 10,
+                icon: '🎵',
+                title: '第十步：审核音频',
+                desc: '确认音效、语音、BGM适配程度',
+                details: [
+                    { text: '审核音效适配', tag: '音效', tagClass: 'tag-indigo' },
+                    { text: '如有角色/怪物语音，需要提单给<span class="personnel-name">高伟</span>配置字幕<span class="note-text">（提供TID）</span>', tag: '语音', tagClass: 'tag-cyan', isHtml: true },
+                    { text: '审核BGM适配程度', tag: 'BGM', tagClass: 'tag-blue' }
+                ],
+                color: 'from-indigo-500 to-violet-600',
+                locked: true,
+                checked: false
+            },
+            {
+                id: 11,
                 icon: '🏁',
                 title: '最终完成：落地表现最终审核',
                 desc: '确认最终落地表现符合预期',
@@ -582,7 +597,7 @@
                     { text: '落地表现最终审核', tag: '终审', tagClass: 'tag-green' },
                     { text: '确认所有环节无误', tag: '确认', tagClass: 'tag-purple' }
                 ],
-                color: 'from-purple-500 to-violet-600',
+                color: 'from-purple-500 to-fuchsia-600',
                 locked: true,
                 checked: false,
                 isFinal: true
@@ -820,7 +835,7 @@
 
         // 创建粒子效果
         function createParticles(x, y) {
-            const emojis = ['✨', '⭐', '💫', '🌟', '🎭', '🎪', '🎬', '✅'];
+            const emojis = ['✨', '⭐', '💫', '🌟', '🎭', '🎪', '🎬', '✅', '🎵'];
             for (let i = 0; i < 10; i++) {
                 const particle = document.createElement('div');
                 particle.className = 'particle text-2xl';
